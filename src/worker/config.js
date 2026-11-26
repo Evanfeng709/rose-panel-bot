@@ -262,7 +262,7 @@ export function normalizeSplash(baseSplash = DEFAULT_SPLASH, override = null) {
   return merged;
 }
 
-export const PROBE_PROVIDER_IDS = ['komari', 'nezha', 'nodeget', 'json'];
+export const PROBE_PROVIDER_IDS = ['komari', 'nezha', 'nodeget', 'json', 'cfsm'];
 const AVATAR_MODES = ['bot', 'owner', 'custom'];
 
 function resolveAvatarMode(rawMode, avatarUrl) {

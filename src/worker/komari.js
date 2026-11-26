@@ -924,6 +924,54 @@ async function fetchViaGenericJson(baseUrl, headers) {
   return { nodes: list.slice(0, 200).map(genericToNormalized), protocol: 'json' };
 }
 
+// CF-Server-Monitor: GET /api/servers, optional X-App-Password for private sites
+async function fetchViaCfsm(baseUrl, headers, apiKey) {
+  const url = `${toHttpUrl(baseUrl)}/api/servers`;
+  const reqHeaders = { Accept: 'application/json' };
+  const key = String(apiKey || '').trim();
+  if (key) reqHeaders['X-App-Password'] = key;
+  const json = await fetchJsonWithTimeout(url, { method: 'GET', headers: reqHeaders });
+  const list = Array.isArray(json?.servers) ? json.servers : null;
+  if (!list) throw new Error(json?.error || 'Unexpected CF-Server-Monitor response');
+  const now = Date.now();
+  const nodes = list.slice(0, 200).map((raw = {}) => {
+    const lastUpdated = Number(raw.last_updated) || 0;
+    const online = lastUpdated > 0 ? now - lastUpdated < 300000 : undefined;
+    const bootTime = Number(raw.boot_time) || 0;
+    const load1 = Number(String(raw.load_avg || '').trim().split(/\s+/)[0]) || 0;
+    return normalizeNodeMetrics(
+      {
+        uuid: String(raw.id || raw.name || ''),
+        name: raw.name,
+        region: countryCodeToFlag(String(raw.region || '')),
+        group: raw.server_group || '',
+        tags: raw.tags || '',
+        os: raw.os || '',
+        arch: raw.arch || '',
+        cpu_name: raw.cpu_info || '',
+        cpu_cores: raw.cpu_cores || 0,
+        online,
+      },
+      {
+        cpu: Number(raw.cpu) || 0,
+        ram: { total: Number(raw.ram_total) || 0, used: Number(raw.ram_used) || 0 },
+        disk: { total: Number(raw.disk_total) || 0, used: Number(raw.disk_used) || 0 },
+        network: {
+          up: Number(raw.net_out_speed) || 0,
+          down: Number(raw.net_in_speed) || 0,
+          totalUp: Number(raw.net_tx) || 0,
+          totalDown: Number(raw.net_rx) || 0,
+        },
+        load: load1,
+        uptime: bootTime > 0 ? Math.max(0, Math.floor((now - bootTime) / 1000)) : 0,
+        online,
+        updated_at: lastUpdated > 0 ? new Date(lastUpdated).toISOString() : null,
+      }
+    );
+  });
+  return { nodes, protocol: 'cfsm' };
+}
+
 async function fetchViaKomari(baseUrl, headers) {
   const httpBase = toHttpUrl(baseUrl);
   try {
@@ -943,6 +991,7 @@ export const PROBE_PROVIDERS = {
   nezha: { label: '哪吒探针', fetch: fetchViaNezha },
   nodeget: { label: 'NodeGet (NodeSeek 探针)', fetch: fetchViaNodeGet },
   json: { label: '通用 JSON 探针', fetch: fetchViaGenericJson },
+  cfsm: { label: 'CF-Server-Monitor 探针', fetch: fetchViaCfsm },
 };
 
 export function resolveProbeProvider(provider) {

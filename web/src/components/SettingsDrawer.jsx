@@ -56,6 +56,14 @@ const PROBE_PROVIDER_OPTIONS = [
     tokenLabel: 'API Token / Cookie（公开接口留空即可）',
     tokenPlaceholder: '公开接口无需填写；私有接口可填 Token 或 Cookie',
   },
+  {
+    id: 'cfsm',
+    label: 'CF-Server-Monitor 探针',
+    urlLabel: 'CF-Server-Monitor 面板地址（自动读取 /api/servers）',
+    urlPlaceholder: 'https://monitor.example.com',
+    tokenLabel: 'App 访问口令（公开站点留空即可）',
+    tokenPlaceholder: '私有站点填后台「安全设置 → App 访问口令」（X-App-Password）',
+  },
 ];
 
 export default function SettingsDrawer({
