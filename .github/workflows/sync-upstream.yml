@@ -1,0 +1,38 @@
+name: sync-upstream
+on:
+  push:
+    paths:
+      - .github/workflows/sync-upstream.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge upstream (prefer local on conflicts)
+        run: |
+          git config user.name "rosepanel-merge-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git remote add upstream https://github.com/mango0114/rose-panel-bot.git
+          git fetch --no-tags upstream main
+          git merge -X ours --no-edit upstream/main
+      - name: Verify customizations survived
+        run: |
+          grep -q "cfsm" src/worker/komari.js
+          grep -q "cfsm" src/worker/config.js
+          grep -q "cfsm" web/src/components/SettingsDrawer.jsx
+          grep -q "/telegram-web-app.js" web/index.html
+          test -f web/public/telegram-web-app.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Push merged main
+        run: git push origin HEAD:main
