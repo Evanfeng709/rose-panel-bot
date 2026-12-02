@@ -1548,7 +1548,7 @@ async function fetchViaCfsm(baseUrl, headers, apiKey) {
   return { nodes, protocol: 'cfsm' };
 }
 
-async function fetchViaKomari(baseUrl, headers) {
+async function fetchViaKomari(baseUrl, headers, _apiKey = '', options = {}) {
   const httpBase = toHttpUrl(baseUrl);
   try {
     const { nodes, latencyUnsupported, slotsByNode, slotsFetchedAt } = await fetchViaKomariRpc2(

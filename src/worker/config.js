@@ -931,6 +931,8 @@ export function normalizeSplash(baseSplash = DEFAULT_SPLASH, override = null) {
 }
 
 export const PROBE_PROVIDER_IDS = ['komari', 'nezha', 'nodeget', 'json', 'cfsm'];
+export const ALERT_INTERVAL_OPTIONS = [5, 10, 15, 30];
+export const CHAT_RETENTION_DAYS_OPTIONS = [0, 180, 365];
 const AVATAR_MODES = ['bot', 'owner', 'custom'];
 
 export function normalizeChatRetentionDays(raw) {
