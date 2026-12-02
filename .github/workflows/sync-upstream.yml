@@ -34,5 +34,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
+      - name: Verify worker bundle
+        run: npx wrangler deploy --dry-run
       - name: Push merged main
         run: git push origin HEAD:main
